@@ -6,17 +6,6 @@
       "**/.*",
       "**/node_modules/**"
     ],
-    "headers": [
-      {
-        "source": "**/*.mp3",
-        "headers": [
-          {
-            "key": "Accept-Ranges",
-            "value": "bytes"
-          }
-        ]
-      }
-    ],
     "rewrites": [
       {
         "source": "**",
@@ -25,6 +14,8 @@
     ]
   },
   "firestore": {
+    "database": "(default)",
+    "location": "europe-west9",
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
   }
