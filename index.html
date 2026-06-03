@@ -4,8 +4,6 @@
 <head>
   <meta id="myViewport" name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ONE FREE DJ</title>
-  <link rel='stylesheet' id='libs-css' href='./build/css/libs.css?v=1' type='text/css' media='all' />
-  <link rel='stylesheet' id='styles-css' href='./build/css/styles.css?v=1' type='text/css' media='all' />
   <link rel="shortcut icon" type="image/png" href="./favicon.png" type="image/x-icon">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
@@ -48,6 +46,7 @@
       <div class="content_tabs_select">
         <div class="content_tabs_select_el selected" data-id="content-tab-mixes">Mixes</div>
         <div class="content_tabs_select_el" data-id="content-tab-about">About</div>
+        <div class="content_tabs_select_el" data-id="content-tab-admin">Admin</div>
       </div>
 
       <div class="content_tabs_selections">
@@ -74,8 +73,47 @@
 
           <hr>
           Powered by:<br>
-          - <a href="https://pages.cloudflare.com/">Cloudflare pages</a><br>
+          - <a href="https://firebase.google.com/products/hosting">Firebase Hosting</a><br>
           - <a href="https://wavesurfer-ts.pages.dev/">Wavesurfer.Js</a>
+        </div>
+        <div class="content_tabs_selections_el" id="content-tab-admin">
+          <div id="admin-editor" class="admin_editor">
+            <p id="auth-status">Checking authentication...</p>
+            <div id="auth-form" class="auth_form">
+              <input id="auth-email" type="email" placeholder="Email">
+              <input id="auth-password" type="password" placeholder="Password">
+              <button id="auth-signin" type="button">Sign in</button>
+              <button id="auth-signup" type="button">Sign up</button>
+              <button id="auth-google" type="button">Google</button>
+            </div>
+            <button id="auth-logout" type="button" hidden>Sign out</button>
+            <p id="auth-error" class="admin_editor_message"></p>
+
+            <div id="mix-editor-form" class="mix_editor_form" hidden>
+              <label>
+                Mix
+                <select id="mix-editor-select"></select>
+              </label>
+              <label>
+                Google Drive file ID
+                <input id="mix-drive-file-id" type="text" placeholder="Optional Drive audio file ID">
+              </label>
+              <label>
+                Audio URL
+                <input id="mix-audio-url" type="url" placeholder="Optional direct audio URL">
+              </label>
+              <label>
+                Meta JSON
+                <textarea id="mix-meta-json" spellcheck="false"></textarea>
+              </label>
+              <label>
+                Wave JSON
+                <textarea id="mix-wave-json" spellcheck="false"></textarea>
+              </label>
+              <button id="mix-save" type="button">Save JSON</button>
+              <p id="mix-save-status" class="admin_editor_message"></p>
+            </div>
+          </div>
         </div>
 
       </div>
@@ -134,8 +172,7 @@
     </div>
 
   </div>
-  <script defer id='libs-js' type='text/javascript' src='./build/js/libs.js?v=1'></script>
-  <script defer id='scripts-js' type='text/javascript' src='./build/js/scripts.js?v=1'></script>
+  <script type="module" src="/src/main.js"></script>
 
   <!-- Yandex.Metrika counter -->
   <script type="text/javascript">

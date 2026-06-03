@@ -109,6 +109,60 @@
                     color: #ef7062;
                 }
             }
+
+            .admin_editor {
+                display: grid;
+                gap: 12px;
+
+                input,
+                select,
+                textarea {
+                    box-sizing: border-box;
+                    width: 100%;
+                    border: 1px solid #718585;
+                    border-radius: 5px;
+                    background: #202020;
+                    color: #ebebeb;
+                    padding: 8px;
+                }
+
+                textarea {
+                    min-height: 220px;
+                    resize: vertical;
+                    font-family: monospace;
+                    font-size: 12px;
+                }
+
+                button {
+                    border: 1px solid #ebebeb;
+                    border-radius: 5px;
+                    background: #202020;
+                    color: #ebebeb;
+                    cursor: pointer;
+                    padding: 8px 12px;
+
+                    &:hover {
+                        color: #fff;
+                        border-color: #fff;
+                    }
+                }
+
+                label,
+                .auth_form,
+                .mix_editor_form {
+                    display: grid;
+                    gap: 8px;
+                }
+
+                &_message {
+                    margin: 0;
+                    color: #bebebe;
+
+                    &.error {
+                        color: #ff211e;
+                    }
+                }
+            }
         }
     }
 }
