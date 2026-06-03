@@ -3,7 +3,7 @@ import WaveSurfer from 'wavesurfer.js'
 import MinimapPlugin from 'wavesurfer.js/dist/plugins/minimap.esm.js'
 import RegionsPlugin from 'wavesurfer.js/dist/plugins/regions.esm.js'
 import { createDriveAudioUrl } from './drive.js'
-import { loadMixOverride } from './firebase.js'
+import { loadMixes } from './firebase.js'
 import { renderMixEditor } from './editor.js'
 
 window.containers = []
@@ -26,38 +26,22 @@ function formatTime(value) {
   return `${minutes}:${seconds}`
 }
 
-async function fetchJson(url, fallback = null) {
-  try {
-    const response = await fetch(url)
+function getMixUrl(mix) {
+  if (mix.driveFileId) return createDriveAudioUrl(mix.driveFileId)
 
-    if (!response.ok) {
-      throw new Error(`HTTP error ${response.status}`)
-    }
-
-    return await response.json()
-  } catch (error) {
-    console.warn(`Failed to load ${url}`, error)
-    return fallback
-  }
-}
-
-function getMixId(fileName) {
-  return fileName.replace(/\.[^.]+$/, '')
-}
-
-function getMixUrl(fileName, override) {
-  if (override?.audio?.url) return override.audio.url
-  if (override?.audio?.driveFileId) return createDriveAudioUrl(override.audio.driveFileId)
-  if (override?.driveFileId) return createDriveAudioUrl(override.driveFileId)
-
-  return `./build/audio/mixes/mp3/${fileName}`
+  return null
 }
 
 function createContainers() {
   $('#content-tab-mixes').empty()
 
-  for (let i = window.mixes.length; i > 0; i -= 1) {
-    const key = Object.keys(window.mixes)[i - 1]
+  if (!window.mixData.length) {
+    $('#content-tab-mixes').append('<p>No mixes configured.</p>')
+    return
+  }
+
+  for (let i = window.mixData.length; i > 0; i -= 1) {
+    const key = i - 1
     const mix = document.createElement('div')
     mix.innerHTML = '<h3></h3>'
     mix.setAttribute('id', `mix_${key}`)
@@ -75,47 +59,50 @@ function createContainers() {
   }
 }
 
-async function loadMixData() {
-  await Promise.all(window.mixes.map(async (fileName, key) => {
-    const mixId = getMixId(fileName)
-    const metaJson = `${mixId}.json`
-    const [localMeta, localWave, override] = await Promise.all([
-      fetchJson(`./build/audio/mixes/meta_jsons/${metaJson}`, { name: mixId, tracklist: [] }),
-      fetchJson(`./build/audio/mixes/wave_jsons/${metaJson}`),
-      loadMixOverride(mixId),
-    ])
-
-    const meta = override?.meta || localMeta
-    const wave = override?.wave || localWave
-
-    window.mixData[key] = {
-      id: mixId,
-      fileName,
-      audioUrl: getMixUrl(fileName, override),
-      meta,
-      wave,
-      override,
-    }
-
-    window.containers[key].querySelector('h3').innerHTML = meta.name
-    window.markers[key] = meta.tracklist || []
-    window.waves[key] = wave
+function hydrateMixData(mixes) {
+  window.mixData = mixes.map((mix) => ({
+    ...mix,
+    audioUrl: getMixUrl(mix),
+    meta: mix.meta || { name: mix.driveFileId, tracklist: [] },
+    wave: mix.wave || null,
   }))
+
+  window.mixes = window.mixData.map((mix) => mix.driveFileId)
+}
+
+function populateMixContainers() {
+  window.mixData.forEach((mix, key) => {
+    window.containers[key].querySelector('h3').innerHTML = mix.meta.name || mix.driveFileId
+    window.markers[key] = mix.meta.tracklist || []
+    window.waves[key] = mix.wave
+  })
 }
 
 function addRegions(key) {
-  for (const marker of window.markers[key]) {
+  const markers = window.markers[key] || []
+  const duration = window.waveSurfers[key].getDuration()
+
+  markers.forEach((marker, index) => {
+    const start = Number(marker.time)
+    const nextStart = Number(markers[index + 1]?.time)
+    const end = Number.isFinite(nextStart) && nextStart > start
+      ? nextStart
+      : duration
+
+    if (!Number.isFinite(start)) return
+
     const contentDiv = document.createElement('div')
     contentDiv.className = 'wavesurfer-region'
     contentDiv.innerHTML = marker.label
 
     window.regions[key].addRegion({
-      start: marker.time,
+      start,
+      end,
       content: contentDiv,
       color: marker.color,
       drag: false,
     })
-  }
+  })
 }
 
 function addRegionStyles(key) {
@@ -130,13 +117,15 @@ function addRegionStyles(key) {
 function createSurfer(key) {
   const mix = window.mixData[key]
   const peaks = mix.wave?.data ? [mix.wave.data] : undefined
+  const container = document.querySelector(`#mix_${key}`)
 
-  window.regions[key] = RegionsPlugin.create({
-    drag: false,
-  })
+  if (!mix.audioUrl) {
+    window.loaders[key].innerHTML = 'Audio URL missing'
+    return
+  }
 
   window.waveSurfers[key] = WaveSurfer.create({
-    container: document.querySelector(`#mix_${key}`),
+    container,
     waveColor: '#e2715d',
     barWidth: 2,
     progressColor: '#ff211e',
@@ -150,9 +139,15 @@ function createSurfer(key) {
     minPxPerSec: 50,
   })
 
+  window.regions[key] = window.waveSurfers[key].registerPlugin(
+    RegionsPlugin.create({
+      drag: false,
+    }),
+  )
+
   window.minimaps[key] = window.waveSurfers[key].registerPlugin(
     MinimapPlugin.create({
-      container: document.querySelector(`#mix_${key}`),
+      container,
       scrollParent: false,
       height: 30,
       autoCenter: true,
@@ -163,7 +158,6 @@ function createSurfer(key) {
       interact: true,
       minPxPerSec: 1,
       peaks,
-      plugins: [window.regions[key]],
     }),
   )
 
@@ -188,14 +182,14 @@ function createSurfer(key) {
 }
 
 async function initMixes() {
-  const contentsJson = await fetchJson('./build/contents.json')
+  const mixes = await loadMixes()
 
-  window.mixes = contentsJson.audio.mixes.mp3.files
+  hydrateMixData(mixes)
   createContainers()
-  await loadMixData()
+  populateMixContainers()
   renderMixEditor(window.mixData)
 
-  for (const key in window.mixes) {
+  for (const key in window.mixData) {
     createSurfer(key)
   }
 }

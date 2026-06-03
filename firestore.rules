@@ -8,7 +8,8 @@ service cloud.firestore {
 
     function isAdmin() {
       return signedIn()
-        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'sam.tyurenkov@gmail.com';
     }
 
     match /mixes/{mixId} {
@@ -16,9 +17,8 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
-    match /admins/{uid} {
-      allow read: if signedIn() && request.auth.uid == uid;
-      allow write: if false;
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

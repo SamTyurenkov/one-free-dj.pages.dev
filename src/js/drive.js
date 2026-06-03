@@ -7,6 +7,21 @@ export function extractDriveFolderId(url) {
   return match ? match[1] : null
 }
 
+export function extractDriveFileId(value) {
+  if (!value || typeof value !== 'string') return null
+
+  const trimmed = value.trim()
+  const fileMatch = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/)
+  if (fileMatch) return fileMatch[1]
+
+  try {
+    const url = new URL(trimmed)
+    return url.searchParams.get('id') || trimmed
+  } catch {
+    return trimmed
+  }
+}
+
 export function createDriveAudioUrl(fileId) {
   return `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`
 }

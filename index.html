@@ -9,6 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
   <!--<link rel="manifest" href="./site.webmanifest">-->
+  <link rel="stylesheet" href="/src/styles.scss">
 
   <!-- https://fonts.gstatic.com is the font file origin -->
   <!-- It may not have the same origin as the CSS file (https://fonts.googleapis.com) -->
@@ -80,37 +81,40 @@
           <div id="admin-editor" class="admin_editor">
             <p id="auth-status">Checking authentication...</p>
             <div id="auth-form" class="auth_form">
-              <input id="auth-email" type="email" placeholder="Email">
-              <input id="auth-password" type="password" placeholder="Password">
-              <button id="auth-signin" type="button">Sign in</button>
-              <button id="auth-signup" type="button">Sign up</button>
-              <button id="auth-google" type="button">Google</button>
+              <button id="auth-google" type="button">Google sign in</button>
             </div>
             <button id="auth-logout" type="button" hidden>Sign out</button>
             <p id="auth-error" class="admin_editor_message"></p>
 
             <div id="mix-editor-form" class="mix_editor_form" hidden>
               <label>
-                Mix
+                Added Google Drive file IDs
                 <select id="mix-editor-select"></select>
               </label>
               <label>
-                Google Drive file ID
-                <input id="mix-drive-file-id" type="text" placeholder="Optional Drive audio file ID">
+                Google Drive file ID or URL
+                <input id="mix-drive-file-id" type="text" placeholder="Drive file ID or https://drive.google.com/file/d/...">
               </label>
               <label>
-                Audio URL
-                <input id="mix-audio-url" type="url" placeholder="Optional direct audio URL">
+                Mix name
+                <input id="mix-name" type="text" placeholder="Mix title">
               </label>
-              <label>
-                Meta JSON
-                <textarea id="mix-meta-json" spellcheck="false"></textarea>
-              </label>
+              <div class="track_editor">
+                <div class="track_editor_header">
+                  <span>Tracks</span>
+                  <button id="track-add" type="button">Add track</button>
+                </div>
+                <div id="track-list" class="track_list"></div>
+              </div>
               <label>
                 Wave JSON
                 <textarea id="mix-wave-json" spellcheck="false"></textarea>
               </label>
-              <button id="mix-save" type="button">Save JSON</button>
+              <div class="editor_actions">
+                <button id="mix-analyze-waveform" type="button">Analyze waveform</button>
+                <button id="mix-save" type="button">Save</button>
+                <button id="mix-remove" type="button">Remove Drive ID</button>
+              </div>
               <p id="mix-save-status" class="admin_editor_message"></p>
             </div>
           </div>

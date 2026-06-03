@@ -114,6 +114,10 @@
                 display: grid;
                 gap: 12px;
 
+                [hidden] {
+                    display: none !important;
+                }
+
                 input,
                 select,
                 textarea {
@@ -152,6 +156,36 @@
                 .mix_editor_form {
                     display: grid;
                     gap: 8px;
+                }
+
+                .editor_actions,
+                .track_editor_header,
+                .track_row {
+                    display: grid;
+                    gap: 8px;
+                }
+
+                .track_editor {
+                    display: grid;
+                    gap: 10px;
+                }
+
+                .track_editor_header {
+                    align-items: center;
+                    grid-template-columns: 1fr auto;
+                }
+
+                .track_list {
+                    display: grid;
+                    gap: 10px;
+                }
+
+                .track_row {
+                    grid-template-columns: 1fr 1fr 120px auto;
+                }
+
+                .editor_actions {
+                    grid-template-columns: repeat(3, max-content);
                 }
 
                 &_message {
